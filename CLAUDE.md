@@ -38,3 +38,6 @@ the full software development life cycle, so work in small steps he can review a
 - ERD: `docs/erd.dbml`, `docs/images/erd.png`
 - Wireframes: `docs/wireframes/`
 - Project skills: `.claude/skills/`
+  - `issue-and-pr`: issue text, branch, commit and PR rules
+  - `django-conventions`: how backend code is structured and written
+  - `writing-tests`: pytest style and what to cover
