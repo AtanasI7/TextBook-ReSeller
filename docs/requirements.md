@@ -8,6 +8,7 @@ Nov 9, 2026 · @Atanas
 
 | Date       | Change                                                                                      |
 |------------|---------------------------------------------------------------------------------------------|
+| 2026-12-06 | The API is served under /api/ without a version prefix (as in the django-conventions skill) |
 | 2026-12-06 | Stage 2 split into steps 2a–2k                                                               |
 | 2026-12-06 | Document translated to English; from now on it is written in English. Stage 0 and Stage 1 checkboxes ticked |
 | 2026-11-26 | Stage 1 completed                                                                           |
@@ -201,7 +202,7 @@ Book is deliberately separate from Listing: many listings point to the same book
 
 ## API design
 
-The API is REST, versioned under /api/v1/, with JSON responses, cursor or page pagination and a uniform error format. The full documentation is generated automatically at /api/docs/.
+The API is REST, served under /api/ (without a version prefix), with JSON responses, cursor or page pagination and a uniform error format. The full documentation is generated automatically at /api/docs/. All paths in the table below are relative to /api/ (for example /api/auth/register/).
 
 | Method             | Endpoint                                                                       | Description                                    | Access                      |
 |--------------------|--------------------------------------------------------------------------------|------------------------------------------------|-----------------------------|
@@ -321,7 +322,7 @@ DoD: createsuperuser asks for an email, admin login works with email, pytest pas
 
 **2b. Registration + uniform error format**
 
-- [ ] POST /api/v1/auth/register/ with Django's password validators; the new user has is_verified = False
+- [ ] POST /api/auth/register/ with Django's password validators; the new user has is_verified = False
 
 - [ ] Custom DRF exception handler with the error format from the "API design" section
 
