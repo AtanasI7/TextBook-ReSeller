@@ -1,482 +1,565 @@
-# Marketplace за учебници втора употреба — анализ и план
+# Second-hand textbook marketplace — analysis and plan
 
 Nov 9, 2026 · @Atanas
 
-> Този файл е актуалната версия на заданието. Всяка промяна минава през pull request, а пълната история се вижда в GitHub (бутон **History** на файла).
+> This file is the current version of the requirements. Every change goes through a pull request, and the full history is visible on GitHub (the file's **History** button).
 
-## История на промените
+## Change history
 
-| Дата       | Промяна                                                                                     |
+| Date       | Change                                                                                      |
 |------------|---------------------------------------------------------------------------------------------|
-| 2026-11-26 | Stage 1 completed |
-| 2026-11-22 | Python 3.13 instead of 3.12 |
-| 2026-11-20 | Етап 1 разделен на стъпки 1а–1г: само backend, PostgreSQL, линтери и CI; React, Redis и MinIO влизат в етапа, в който са нужни; без ADR |
-| 2026-11-18 | Отзивът се връзва към получена поръчка (Order), а не към разговор; ListingImage.order → sort_order |
-| 2026-11-17 | MVP: 1 поръчка = 1 обява (без количка); добавени модел Order, user stories и API за поръчки |
-| 2026-11-17 | Добавени плащане с наложен платеж и ценова прозрачност (от онлайн версията)                 |
-| 2026-11-09 | Първа версия                                                                                |
+| 2026-12-06 | The API is served under /api/ without a version prefix (as in the django-conventions skill) |
+| 2026-12-06 | Stage 2 split into steps 2a–2k                                                               |
+| 2026-12-06 | Document translated to English; from now on it is written in English. Stage 0 and Stage 1 checkboxes ticked |
+| 2026-11-26 | Stage 1 completed                                                                           |
+| 2026-11-22 | Python 3.13 instead of 3.12                                                                 |
+| 2026-11-20 | Stage 1 split into steps 1a–1d: backend only, PostgreSQL, linters and CI; React, Redis and MinIO are added in the stage that needs them; no ADRs |
+| 2026-11-18 | A review is tied to a received order (Order), not to a conversation; ListingImage.order → sort_order |
+| 2026-11-17 | MVP: 1 order = 1 listing (no cart); added the Order model, user stories and orders API      |
+| 2026-11-17 | Added cash on delivery payment and price transparency (from the online version)             |
+| 2026-11-09 | First version                                                                               |
 
-## Визия и обхват
+## Vision and scope
 
-Приложението свързва студенти и ученици, които продават използвани учебници, с такива, които търсят по-евтини копия. Проектът се строи в 8 етапа, като първо излиза работещ MVP, а след това се добавят real-time чат, известия и deployment в cloud.
+The application connects students and pupils who sell used textbooks with people looking for cheaper copies. The project is built in 8 stages: first a working MVP, then real-time chat, notifications and cloud deployment.
 
-**Проблемът:** новите учебници са скъпи, а старите стоят неизползвани. Обявите са разпръснати във Facebook групи и OLX, без търсене по ISBN, предмет или курс.
+**The problem:** new textbooks are expensive, while old ones sit unused. Listings are scattered across Facebook groups and OLX, with no search by ISBN, subject or course.
 
-**Потребители (роли):**
+**Users (roles):**
 
-| Роля              | Какво прави                                                         | Нужен ли е акаунт       |
+| Role              | What they do                                                        | Account needed          |
 |-------------------|---------------------------------------------------------------------|-------------------------|
-| Гост              | Разглежда и търси обяви                                             | Не                      |
-| Потребител        | Публикува обяви, поръчва учебник с наложен платеж (1 поръчка = 1 обява), пише на продавачи (други потребители), оставя отзиви | Да                      |
-| Модератор / Admin | Преглежда сигнали, блокира обяви и потребители, управлява категории | Да, със специални права |
+| Guest             | Browses and searches listings                                       | No                      |
+| User              | Publishes listings, orders a textbook with cash on delivery (1 order = 1 listing), messages sellers (other users), leaves reviews | Yes                     |
+| Moderator / Admin | Reviews reports, blocks listings and users, manages categories      | Yes, with special permissions |
 
-**Обхват на MVP (задължително):**
+**MVP scope (required):**
 
-- Регистрация, вход, потвърждение на email, профил
+- Registration, login, email verification, profile
 
-- CRUD на обяви със снимки
+- Listing CRUD with photos
 
-- Търсене и филтри (заглавие, автор, ISBN, предмет, състояние, цена, град)
+- Search and filters (title, author, ISBN, subject, condition, price, city)
 
-- Любими обяви
+- Favorite listings
 
-- Съобщения между купувач и продавач (първо обикновени, после real-time)
+- Messages between buyer and seller (plain first, real-time later)
 
-- Маркиране на обява като продадена
+- Marking a listing as sold
 
-- Admin панел
+- Admin panel
 
-**След MVP (nice to have):**
+**After the MVP (nice to have):**
 
-- Количка с няколко обяви (поръчката се разделя на отделни пратки по продавач)
+- Cart with several listings (the order is split into separate parcels per seller)
 
-- Real-time чат с WebSockets и известия
+- Real-time chat with WebSockets and notifications
 
-- Отзиви и рейтинг на продавачи
+- Seller reviews and ratings
 
-- Автоматично попълване на данни по ISBN (Open Library / Google Books API)
+- Automatic book data by ISBN (Open Library / Google Books API)
 
-- Запазени търсения с известие при нова обява
+- Saved searches with a notification when a new listing appears
 
-- Сигнали за неподходящи обяви
+- Reports of inappropriate listings
 
-- Известия по email до потребители (продавач и закупил) след поръчка
+- Email notifications to users (seller and buyer) after an order
 
-**Извън обхвата:** онлайн плащания с карта. За сега плащането е само с наложен платеж, което маха нуждата от платежен доставчик.
+**Out of scope:** online card payments. For now payment is cash on delivery only, which removes the need for a payment provider.
 
-**Плащане и ценова прозрачност (MVP):**
+**Payment and price transparency (MVP):**
 
-- Една поръчка е за точно една обява: 1 поръчка = 1 обява = 1 пратка. Количката е отложена за след MVP.
+- One order is for exactly one listing: 1 order = 1 listing = 1 parcel. The cart is postponed until after the MVP.
 
-- Плащане само с наложен платеж: продавачът изпраща с куриер (Econt или Speedy), купувачът плаща при получаване. Нов модел Order пази обявата, купувача, адреса за доставка, куриера, сумата за наложен платеж и статуса (създадена → изпратена → получена / отказана).
+- Cash on delivery only: the seller ships with a courier (Econt or Speedy), the buyer pays on receipt. A new Order model stores the listing, the buyer, the delivery address, the courier, the cash on delivery amount and the status (created → shipped → received / refused).
 
-- Всяка обява показва две цени една до друга: **Цена като нов** и **Цена сега**, плюс отстъпката в проценти (например „−55%“).
+- Every listing shows two prices side by side: **Price new** and **Price now**, plus the discount in percent (e.g. "−55%").
 
-- Цената като нов се пази в Book (полето `retail_price`) и се въвежда при първата обява за тази книга; следващите продавачи на същия ISBN я виждат готова.
+- The new price is stored in Book (field `retail_price`) and is entered with the first listing for that book; later sellers of the same ISBN see it pre-filled.
 
-- Правило: цената сега не може да е по-висока от цената като нов (валидация в API-то).
+- Rule: the current price cannot be higher than the new price (validated in the API).
 
-- Препоръчителен диапазон по състояние (предложение, може да се коригира): Като нов 70–85%, Много добро 55–70%, Добро 40–55%, Задоволително 20–40% от цената като нов.
+- Recommended range by condition (a proposal, can be adjusted): Like new 70–85%, Very good 55–70%, Good 40–55%, Acceptable 20–40% of the new price.
 
-- Над диапазона продавачът вижда предупреждение при публикуване, а обявата получава етикет „Над препоръчителната цена“, за да е видно за купувача.
+- Above the range the seller sees a warning when publishing, and the listing gets an "Above the recommended price" label so the buyer can see it.
 
-- Купувачът може да сортира резултатите по отстъпка.
+- The buyer can sort results by discount.
 
-## Функционални изисквания и user stories
+## Functional requirements and user stories
 
-Изискванията са групирани по модули; всеки модул става отделно Django app. Приоритетите следват MoSCoW: Must = MVP, Should = след MVP, Could = ако остане време.
+Requirements are grouped by module; each module becomes a separate Django app. Priorities follow MoSCoW: Must = MVP, Should = after MVP, Could = if time allows.
 
-| Модул          | User story                                                                          | Приоритет |
+| Module         | User story                                                                          | Priority  |
 |----------------|-------------------------------------------------------------------------------------|-----------|
-| Accounts       | Като гост искам да се регистрирам с email и парола, за да публикувам обяви          | Must      |
-| Accounts       | Като потребител искам да потвърдя email-а си, за да се доказва, че съм реален човек | Must      |
-| Accounts       | Като потребител искам да сменя или възстановя паролата си                           | Must      |
-| Accounts       | Като потребител искам профил с име, град, снимка и мои обяви                        | Must      |
-| Listings       | Като продавач искам да създам обява с до 5 снимки, цена, състояние и описание       | Must      |
-| Listings       | Като продавач искам да редактирам, скрия или маркирам обява като продадена          | Must      |
-| Listings       | Като продавач искам при въвеждане на ISBN полетата да се попълват автоматично       | Should    |
-| Catalog        | Като купувач искам да търся по заглавие, автор или ISBN                             | Must      |
-| Catalog        | Като купувач искам да филтрирам по предмет, клас/курс, състояние, цена и град       | Must      |
-| Catalog        | Като купувач искам резултатите да се сортират по цена, дата или релевантност        | Must      |
-| Favorites      | Като купувач искам да запазвам обяви в любими                                       | Must      |
-| Messaging      | Като купувач искам да пиша на продавача по конкретна обява                          | Must      |
-| Messaging      | Като потребител искам да получавам съобщенията в реално време                       | Should    |
-| Notifications  | Като потребител искам известие за ново съобщение (в приложението и по email)        | Should    |
-| Reviews        | Като купувач искам да оставя оценка на продавача след получена поръчка | Should    |
-| Moderation     | Като потребител искам да подам сигнал за неподходяща обява                          | Should    |
-| Moderation     | Като admin искам да преглеждам сигнали и да блокирам обяви или потребители          | Must      |
-| Orders         | Като купувач искам да поръчам учебник с наложен платеж, като въведа адрес и избера куриер | Must      |
-| Orders         | Като продавач искам да виждам поръчките за моите обяви и да ги маркирам като изпратени | Must      |
-| Saved searches | Като купувач искам известие, когато се появи обява по запазено търсене              | Could     |
+| Accounts       | As a guest I want to register with email and password so that I can publish listings | Must      |
+| Accounts       | As a user I want to verify my email to prove that I am a real person               | Must      |
+| Accounts       | As a user I want to change or reset my password                                     | Must      |
+| Accounts       | As a user I want a profile with name, city, photo and my listings                   | Must      |
+| Listings       | As a seller I want to create a listing with up to 5 photos, price, condition and description | Must      |
+| Listings       | As a seller I want to edit, hide or mark a listing as sold                          | Must      |
+| Listings       | As a seller I want the fields to fill in automatically when I enter an ISBN         | Should    |
+| Catalog        | As a buyer I want to search by title, author or ISBN                                | Must      |
+| Catalog        | As a buyer I want to filter by subject, grade/course, condition, price and city     | Must      |
+| Catalog        | As a buyer I want results sorted by price, date or relevance                        | Must      |
+| Favorites      | As a buyer I want to save listings to favorites                                     | Must      |
+| Messaging      | As a buyer I want to message the seller about a specific listing                    | Must      |
+| Messaging      | As a user I want to receive messages in real time                                   | Should    |
+| Notifications  | As a user I want a notification for a new message (in the app and by email)         | Should    |
+| Reviews        | As a buyer I want to rate the seller after a received order                         | Should    |
+| Moderation     | As a user I want to report an inappropriate listing                                 | Should    |
+| Moderation     | As an admin I want to review reports and block listings or users                    | Must      |
+| Orders         | As a buyer I want to order a textbook with cash on delivery by entering an address and choosing a courier | Must      |
+| Orders         | As a seller I want to see the orders for my listings and mark them as shipped       | Must      |
+| Saved searches | As a buyer I want a notification when a listing matching a saved search appears     | Could     |
 
-**Бизнес правила, които трябва да се спазват в кода:**
+**Business rules the code must enforce:**
 
-- Само собственикът на обява може да я редактира или изтрива.
+- Only the owner of a listing can edit or delete it.
 
-- Продавач не може да пише сам на себе си и не може да оценява сам себе си.
+- A seller cannot message themselves and cannot review themselves.
 
-- Отзив може да се остави само веднъж за поръчка, само от купувача и само когато поръчката е със статус „получена“.
+- A review can be left only once per order, only by the buyer and only when the order status is "received".
 
-- Продадена обява остава видима 7 дни с етикет „Продадена“, после се скрива от търсенето.
+- A sold listing stays visible for 7 days with a "Sold" label, then is hidden from search.
 
-- Изтриването на обява е soft delete, за да не се губи историята на разговорите.
+- Deleting a listing is a soft delete, so that conversation history is not lost.
 
-## Нефункционални изисквания
+## Non-functional requirements
 
-Това е частта, която отличава „учебен проект“ от „проект като в production“, и интервюиращите питат точно за нея.
+This is the part that separates a "learning project" from a "production-like project", and it is exactly what interviewers ask about.
 
-| Област               | Изискване                                        | Как се постига                                                                      |
+| Area                 | Requirement                                      | How it is achieved                                                                  |
 |----------------------|--------------------------------------------------|-------------------------------------------------------------------------------------|
-| Сигурност            | Пароли само като hash                            | Django PBKDF2 / Argon2 hasher                                                       |
-| Сигурност            | Защита от brute force при вход                   | Rate limiting (DRF throttling или django-axes)                                      |
-| Сигурност            | Автентикация на API                              | JWT (djangorestframework-simplejwt), access token кратък, refresh в httpOnly cookie |
-| Сигурност            | Права на достъп                                  | Custom DRF permissions (IsOwnerOrReadOnly) + тестове за тях                         |
-| Сигурност            | Безопасно качване на файлове                     | Проверка на тип и размер (до 5 MB), преоразмеряване, премахване на EXIF данни       |
-| Сигурност            | Тайни извън кода                                 | .env файлове, django-environ, нищо чувствително в Git                               |
-| Сигурност            | XSS, CSRF, SQL injection                         | ORM вместо raw SQL, escaping във frontend, CORS само за собствения домейн           |
-| Производителност     | Списъкът с обяви се зарежда под 300 ms           | Pagination, индекси, select_related / prefetch_related срещу N+1 заявки             |
-| Производителност     | Бързо търсене                                    | PostgreSQL full-text search с GIN индекс и pg_trgm за грешно изписани думи          |
-| Производителност     | Снимки                                           | Thumbnails при качване, отделно хранилище (S3-compatible), не в базата              |
-| Надеждност           | Тежки задачи не блокират заявката                | Celery + Redis за email-и, обработка на снимки, известия                            |
-| Качество             | Тестово покритие над 80% за backend              | pytest, pytest-django, factory_boy, coverage                                        |
-| Качество             | Единен стил на кода                              | ruff, black, pre-commit; ESLint + Prettier за frontend                              |
-| Наблюдаемост         | Грешките се виждат                               | Structured logging + Sentry (безплатен план)                                        |
-| Достъпност и UX      | Работи на телефон                                | Mobile-first дизайн, семантичен HTML, контраст по WCAG AA                           |
-| Поверителност (GDPR) | Потребителят може да изтрие акаунта и данните си | Endpoint за изтриване и анонимизиране, Privacy Policy страница                      |
+| Security             | Passwords stored only as hashes                  | Django PBKDF2 / Argon2 hasher                                                       |
+| Security             | Brute-force protection on login                  | Rate limiting (DRF throttling or django-axes)                                       |
+| Security             | API authentication                               | JWT (djangorestframework-simplejwt), short-lived access token, refresh in an httpOnly cookie |
+| Security             | Access rights                                    | Custom DRF permissions (IsOwnerOrReadOnly) + tests for them                         |
+| Security             | Safe file uploads                                | Type and size check (up to 5 MB), resizing, EXIF data removal                       |
+| Security             | Secrets outside the code                         | .env files, django-environ, nothing sensitive in Git                                |
+| Security             | XSS, CSRF, SQL injection                         | ORM instead of raw SQL, escaping in the frontend, CORS only for our own domain      |
+| Performance          | The listings page loads in under 300 ms          | Pagination, indexes, select_related / prefetch_related against N+1 queries          |
+| Performance          | Fast search                                      | PostgreSQL full-text search with a GIN index and pg_trgm for misspelled words       |
+| Performance          | Photos                                           | Thumbnails on upload, separate storage (S3-compatible), not in the database         |
+| Reliability          | Heavy work does not block the request            | Celery + Redis for emails, image processing, notifications                          |
+| Quality              | Backend test coverage above 80%                  | pytest, pytest-django, factory_boy, coverage                                        |
+| Quality              | Consistent code style                            | ruff, black, pre-commit; ESLint + Prettier for the frontend                         |
+| Observability        | Errors are visible                               | Structured logging + Sentry (free plan)                                             |
+| Accessibility and UX | Works on a phone                                 | Mobile-first design, semantic HTML, WCAG AA contrast                                |
+| Privacy (GDPR)       | A user can delete their account and data         | Endpoint for deletion and anonymization, Privacy Policy page                        |
 
-## Технологичен стек
+## Tech stack
 
-Изборът е Django REST Framework + PostgreSQL за backend и React + TypeScript за frontend: зрял, търсен на пазара в България стек, в който всяка нужда от изискванията има утвърдено решение.
+The choice is Django REST Framework + PostgreSQL for the backend and React + TypeScript for the frontend: a mature stack in demand on the Bulgarian market, where every need from the requirements has an established solution.
 
-| Слой             | Технология                                                                                     | Защо                                                                                              |
-|------------------|------------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------|
-| Backend          | Python 3.13, Django 5, Django REST Framework                                                   | Вграден ORM, admin панел, автентикация и миграции; DRF дава serializers, permissions и pagination |
-| База данни       | PostgreSQL 16                                                                                  | Full-text search, pg_trgm, JSON полета, транзакции                                                |
-| Real-time        | Django Channels + Redis                                                                        | WebSockets за чата и известията без отделен сървър на друг език                                   |
-| Фонови задачи    | Celery + Redis                                                                                 | Email-и, thumbnails, известия за запазени търсения                                                |
-| Файлове          | S3-compatible storage (MinIO локално, Cloudflare R2 или AWS S3 в production) + django-storages | Снимките не тежат на сървъра и базата                                                             |
-| API документация | drf-spectacular (OpenAPI 3 + Swagger UI)                                                       | Документацията се генерира от кода и не остарява                                                  |
-| Frontend         | React 18 + TypeScript + Vite                                                                   | Типизиран код, бърз dev server, най-търсената frontend библиотека                                 |
-| Data fetching    | TanStack Query + Axios                                                                         | Кеширане, retry и pagination без ръчно управление на state                                        |
-| Форми            | React Hook Form + Zod                                                                          | Валидация с типове, споделени със схемата                                                         |
-| UI               | Tailwind CSS (+ shadcn/ui компоненти)                                                          | Бърз, консистентен и responsive дизайн                                                            |
-| Тестове          | pytest, factory_boy; Vitest + React Testing Library; Playwright за E2E                         | Покриват unit, integration и цели потребителски сценарии                                          |
-| Инфраструктура   | Docker, Docker Compose, Nginx, Gunicorn / Uvicorn                                              | Еднаква среда локално и в production                                                              |
-| CI/CD            | GitHub Actions                                                                                 | Lint, тестове и deploy при всеки push                                                             |
-| Hosting          | VPS (Hetzner, DigitalOcean) или Render / Railway                                               | Евтин старт; VPS показва повече DevOps умения                                                     |
-| Мониторинг       | Sentry, health-check endpoint, UptimeRobot                                                     | Знаеш за проблем преди потребителите                                                              |
+| Layer             | Technology                                                                                     | Why                                                                                               |
+|-------------------|------------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------|
+| Backend           | Python 3.13, Django 5, Django REST Framework                                                   | Built-in ORM, admin panel, authentication and migrations; DRF gives serializers, permissions and pagination |
+| Database          | PostgreSQL 16                                                                                  | Full-text search, pg_trgm, JSON fields, transactions                                              |
+| Real-time         | Django Channels + Redis                                                                        | WebSockets for chat and notifications without a separate server in another language             |
+| Background jobs   | Celery + Redis                                                                                 | Emails, thumbnails, saved-search notifications                                                    |
+| Files             | S3-compatible storage (MinIO locally, Cloudflare R2 or AWS S3 in production) + django-storages | Photos do not weigh on the server and the database                                               |
+| API documentation | drf-spectacular (OpenAPI 3 + Swagger UI)                                                       | The documentation is generated from the code and does not go stale                                |
+| Frontend          | React 18 + TypeScript + Vite                                                                   | Typed code, fast dev server, the most popular frontend library                                    |
+| Data fetching     | TanStack Query + Axios                                                                         | Caching, retry and pagination without manual state management                                     |
+| Forms             | React Hook Form + Zod                                                                          | Validation with types shared with the schema                                                      |
+| UI                | Tailwind CSS (+ shadcn/ui components)                                                          | Fast, consistent and responsive design                                                            |
+| Tests             | pytest, factory_boy; Vitest + React Testing Library; Playwright for E2E                        | Cover unit, integration and full user scenarios                                                   |
+| Infrastructure    | Docker, Docker Compose, Nginx, Gunicorn / Uvicorn                                              | The same environment locally and in production                                                    |
+| CI/CD             | GitHub Actions                                                                                 | Lint, tests and deploy on every push                                                              |
+| Hosting           | VPS (Hetzner, DigitalOcean) or Render / Railway                                                | Cheap start; a VPS shows more DevOps skills                                                       |
+| Monitoring        | Sentry, health-check endpoint, UptimeRobot                                                     | You know about a problem before the users do                                                      |
 
-**Алтернатива с по-малко части:** Django templates + HTMX вместо React. Проектът става по-бърз за правене, но показва по-малко frontend умения. Ако целта е full-stack позиция, React е по-добрият избор.
+**Alternative with fewer parts:** Django templates + HTMX instead of React. The project is faster to build but shows fewer frontend skills. If the goal is a full-stack position, React is the better choice.
 
-## Архитектура и модел на данните
+## Architecture and data model
 
-Архитектурата е модулен монолит: един Django проект, разделен на apps (accounts, listings, catalog, messaging, notifications, reviews, moderation), плюс отделен React frontend. За този мащаб това е по-правилно от microservices и е лесно за обяснение на интервю.
+The architecture is a modular monolith: one Django project split into apps (accounts, listings, catalog, messaging, notifications, reviews, moderation), plus a separate React frontend. At this scale this is more appropriate than microservices and easy to explain in an interview.
 
-![Архитектура · 8 компонента](images/architecture.png)
+![Architecture · 8 components](images/architecture.png)
 
-Nginx разпределя трафика: обикновените заявки отиват към REST API, а WebSocket връзките към Channels. Тежката работа (email-и, обработка на снимки) се изпраща към Celery чрез Redis, за да не бави отговора.
+Nginx routes the traffic: regular requests go to the REST API, WebSocket connections go to Channels. Heavy work (emails, image processing) is sent to Celery through Redis so that it does not slow down the response.
 
-**Модел на данните**
+**Data model**
 
-| Модел        | Основни полета                                                                        | Връзки и ограничения                                                                                                    |
+| Model        | Main fields                                                                           | Relations and constraints                                                                                               |
 |--------------|---------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------|
-| User         | email, password, is_verified, date_joined                                             | Custom модел, email е unique                                                                                            |
-| Profile      | display_name, city, avatar, rating_avg                                                | 1:1 с User                                                                                                              |
-| Subject      | name, slug                                                                            | Справочник (Математика, История…)                                                                                       |
-| City         | name                                                                                  | Справочник                                                                                                              |
-| Book         | isbn, title, author, publisher, year, grade, retail_price (цена като нов) | FK към Subject; isbn е unique, но nullable (стари учебници нямат ISBN)                                                  |
-| Listing      | price, condition, description, status, created_at, sold_at, is_deleted, search_vector | FK към User (продавач), Book, City; condition и status са TextChoices; GIN индекс върху search_vector; CHECK price > 0; price ≤ book.retail_price (проверява се в serializer-а) |
-| ListingImage | image, thumbnail, sort_order                                                           | FK към Listing, максимум 5 на обява                                                                                     |
-| Favorite     | created_at                                                                            | FK към User и Listing; unique (user, listing)                                                                           |
-| Conversation | created_at, updated_at                                                                | FK към Listing, buyer и seller; unique (listing, buyer)                                                                 |
-| Message      | body, created_at, read_at                                                             | FK към Conversation и sender; индекс по (conversation, created_at)                                                      |
-| Notification | type, payload (JSON), is_read                                                         | FK към User                                                                                                             |
-| Review       | rating (1–5), comment                                                                 | FK към Order, reviewer и reviewee; unique (order): един отзив на поръчка                                 |
-| Order        | delivery_address, courier, cod_amount, status, created_at, shipped_at                 | FK към Listing и buyer; courier и status са TextChoices; най-много една активна поръчка на обява; купувачът не може да е продавачът |
-| Report       | reason, status, resolved_by                                                           | FK към reporter и Listing                                                                                               |
+| User         | email, password, is_verified, date_joined                                             | Custom model, email is unique                                                                                           |
+| Profile      | display_name, city, avatar, rating_avg                                                | 1:1 with User                                                                                                           |
+| Subject      | name, slug                                                                            | Lookup table (Mathematics, History…)                                                                                    |
+| City         | name                                                                                  | Lookup table                                                                                                            |
+| Book         | isbn, title, author, publisher, year, grade, retail_price (price new)                 | FK to Subject; isbn is unique but nullable (old textbooks have no ISBN)                                                 |
+| Listing      | price, condition, description, status, created_at, sold_at, is_deleted, search_vector | FK to User (seller), Book, City; condition and status are TextChoices; GIN index on search_vector; CHECK price > 0; price ≤ book.retail_price (checked in the serializer) |
+| ListingImage | image, thumbnail, sort_order                                                          | FK to Listing, at most 5 per listing                                                                                    |
+| Favorite     | created_at                                                                            | FK to User and Listing; unique (user, listing)                                                                          |
+| Conversation | created_at, updated_at                                                                | FK to Listing, buyer and seller; unique (listing, buyer)                                                                |
+| Message      | body, created_at, read_at                                                             | FK to Conversation and sender; index on (conversation, created_at)                                                      |
+| Notification | type, payload (JSON), is_read                                                         | FK to User                                                                                                              |
+| Review       | rating (1–5), comment                                                                 | FK to Order, reviewer and reviewee; unique (order): one review per order                                                |
+| Order        | delivery_address, courier, cod_amount, status, created_at, shipped_at                 | FK to Listing and buyer; courier and status are TextChoices; at most one active order per listing; the buyer cannot be the seller |
+| Report       | reason, status, resolved_by                                                           | FK to reporter and Listing                                                                                              |
 
-Book е отделен от Listing нарочно: много обяви сочат към една и съща книга, което позволява търсене по ISBN, статистика за цени и бъдеща функция „уведоми ме, когато се появи този учебник“.
+Book is deliberately separate from Listing: many listings point to the same book, which enables search by ISBN, price statistics and a future "notify me when this textbook appears" feature.
 
-## API дизайн
+## API design
 
-API-то е REST, версионирано под /api/v1/, с JSON отговори, cursor или page pagination и еднакъв формат на грешките. Пълната документация се генерира автоматично в /api/docs/.
+The API is REST, served under /api/ (without a version prefix), with JSON responses, cursor or page pagination and a uniform error format. The full documentation is generated automatically at /api/docs/. All paths in the table below are relative to /api/ (for example /api/auth/register/).
 
-| Метод              | Endpoint                                                                       | Описание                                       | Достъп                      |
+| Method             | Endpoint                                                                       | Description                                    | Access                      |
 |--------------------|--------------------------------------------------------------------------------|------------------------------------------------|-----------------------------|
-| POST               | /auth/register/                                                                | Регистрация                                    | Публичен                    |
-| POST               | /auth/verify-email/                                                            | Потвърждение с token от email                  | Публичен                    |
-| POST               | /auth/token/                                                                   | Вход, връща access + refresh token             | Публичен                    |
-| POST               | /auth/token/refresh/                                                           | Нов access token                               | Публичен (с refresh cookie) |
-| POST               | /auth/password-reset/                                                          | Заявка за нова парола                          | Публичен                    |
-| GET, PATCH, DELETE | /users/me/                                                                     | Собствен профил, редакция, изтриване на акаунт | Влязъл                      |
-| GET                | /users/{id}/                                                                   | Публичен профил с обяви и рейтинг              | Публичен                    |
-| GET                | /listings/?q=&subject=&grade=&condition=&city=&min_price=&max_price=&ordering= | Търсене и филтри                               | Публичен                    |
-| POST               | /listings/                                                                     | Нова обява                                     | Влязъл                      |
-| GET, PATCH, DELETE | /listings/{id}/                                                                | Детайли, редакция, soft delete                 | Публичен / собственик       |
-| POST               | /listings/{id}/mark-sold/                                                      | Маркира като продадена                         | Собственик                  |
-| POST, DELETE       | /listings/{id}/images/                                                         | Качване и премахване на снимки                 | Собственик                  |
-| GET                | /books/lookup/?isbn=                                                           | Данни за книга по ISBN                         | Влязъл                      |
-| GET                | /subjects/, /cities/                                                           | Справочни списъци за филтрите                  | Публичен                    |
-| GET, POST, DELETE  | /favorites/                                                                    | Любими обяви                                   | Влязъл                      |
-| GET, POST          | /conversations/                                                                | Мои разговори, започване на разговор по обява  | Влязъл                      |
-| GET, POST          | /conversations/{id}/messages/                                                  | Съобщения в разговор                           | Участник                    |
-| WS                 | /ws/chat/{conversation_id}/                                                    | Real-time канал за чата                        | Участник                    |
-| GET, PATCH         | /notifications/                                                                | Известия, маркиране като прочетени             | Влязъл                      |
-| POST               | /reviews/                                                                      | Отзив за продавач                              | Купувач по получена поръчка |
-| GET, POST          | /orders/                                                                       | Мои поръчки (като купувач и продавач), нова поръчка | Влязъл                 |
-| PATCH              | /orders/{id}/                                                                  | Смяна на статус (изпратена, получена, отказана) | Купувач / продавач       |
-| POST               | /reports/                                                                      | Сигнал за обява                                | Влязъл                      |
+| POST               | /auth/register/                                                                | Registration                                   | Public                      |
+| POST               | /auth/verify-email/                                                            | Verification with a token from the email       | Public                      |
+| POST               | /auth/token/                                                                   | Login, returns access + refresh token          | Public                      |
+| POST               | /auth/token/refresh/                                                           | New access token                               | Public (with refresh cookie) |
+| POST               | /auth/password-reset/                                                          | Request a new password                         | Public                      |
+| GET, PATCH, DELETE | /users/me/                                                                     | Own profile, editing, account deletion         | Logged in                   |
+| GET                | /users/{id}/                                                                   | Public profile with listings and rating        | Public                      |
+| GET                | /listings/?q=&subject=&grade=&condition=&city=&min_price=&max_price=&ordering= | Search and filters                             | Public                      |
+| POST               | /listings/                                                                     | New listing                                    | Logged in                   |
+| GET, PATCH, DELETE | /listings/{id}/                                                                | Details, editing, soft delete                  | Public / owner              |
+| POST               | /listings/{id}/mark-sold/                                                      | Marks as sold                                  | Owner                       |
+| POST, DELETE       | /listings/{id}/images/                                                         | Upload and remove photos                       | Owner                       |
+| GET                | /books/lookup/?isbn=                                                           | Book data by ISBN                              | Logged in                   |
+| GET                | /subjects/, /cities/                                                           | Lookup lists for the filters                   | Public                      |
+| GET, POST, DELETE  | /favorites/                                                                    | Favorite listings                              | Logged in                   |
+| GET, POST          | /conversations/                                                                | My conversations, start a conversation about a listing | Logged in           |
+| GET, POST          | /conversations/{id}/messages/                                                  | Messages in a conversation                     | Participant                 |
+| WS                 | /ws/chat/{conversation_id}/                                                    | Real-time chat channel                         | Participant                 |
+| GET, PATCH         | /notifications/                                                                | Notifications, mark as read                    | Logged in                   |
+| POST               | /reviews/                                                                      | Seller review                                  | Buyer of a received order   |
+| GET, POST          | /orders/                                                                       | My orders (as buyer and seller), new order     | Logged in                   |
+| PATCH              | /orders/{id}/                                                                  | Status change (shipped, received, refused)     | Buyer / seller              |
+| POST               | /reports/                                                                      | Report a listing                               | Logged in                   |
 
-**Формат на грешка (еднакъв навсякъде):**
+**Error format (the same everywhere):**
 
 ```json
 {
   "error": {
     "code": "validation_error",
-    "message": "Невалидни данни",
-    "fields": { "price": ["Цената трябва да е положително число."] }
+    "message": "Invalid data",
+    "fields": { "price": ["The price must be a positive number."] }
   }
 }
 ```
 
-**Правила:** HTTP кодовете се ползват по предназначение (201 при създаване, 204 при изтриване, 403 при липса на права, 404 за чужди скрити ресурси), а всички списъци имат pagination по подразбиране с максимум 50 резултата.
+**Rules:** HTTP status codes are used as intended (201 on create, 204 on delete, 403 for missing permissions, 404 for other users' hidden resources), and all lists are paginated by default with at most 50 results.
 
-## Етапи на реализация
+## Implementation stages
 
-Проектът минава през 8 етапа за около 16 седмици при 10–12 часа работа седмично. Всеки етап завършва с работещ, тестван и merge-нат в main резултат; не се започва следващ, преди текущият да покрие своя Definition of Done.
+The project goes through 8 stages over about 16 weeks at 10–12 hours of work per week. Every stage ends with a working, tested result merged into main; the next stage does not start before the current one meets its Definition of Done.
 
-### Етап 0 — Подготовка и дизайн (1 седмица)
+### Stage 0 — Preparation and design (1 week)
 
-Цел: ясна представа какво се строи, преди да се напише ред код.
+Goal: a clear picture of what is being built before a single line of code is written.
 
-- [ ] GitHub repository (monorepo: backend/, frontend/, infra/), лиценз, .gitignore
+- [x] GitHub repository (monorepo: backend/, frontend/, infra/), license, .gitignore
 
-- [ ] GitHub Projects board с issues за всяка user story от таблицата горе
+- [x] GitHub Projects board with issues for every user story in the table above
 
-- [ ] ERD на базата данни (dbdiagram.io) и запис в docs/
+- [x] Database ERD (dbdiagram.io) saved in docs/
 
-- [ ] Wireframes на 6-те основни екрана във Figma или на хартия: начало/търсене, обява, създаване на обява, профил, разговори, вход
+- [x] Wireframes of the 6 main screens in Figma or on paper: home/search, listing, create listing, profile, conversations, login
 
-**Definition of Done:** има backlog, ERD и wireframes в repo-то.
+**Definition of Done:** the repo contains a backlog, an ERD and wireframes.
 
-### Етап 1 — Основа на проекта и инфраструктура (1 седмица)
+### Stage 1 — Project foundation and infrastructure (1 week)
 
-Цел: празен, но професионално настроен backend, който се стартира с една команда. Всяка технология влиза в етапа, в който е нужна: Redis в Етап 2, MinIO в Етап 3, React в първия етап с frontend задачи. Всяка стъпка е 1 issue + 1 branch + 1 PR.
+Goal: an empty but professionally set up backend that starts with one command. Each technology is added in the stage that needs it: Redis in Stage 2, MinIO in Stage 3, React in the first stage with frontend tasks. Each step is 1 issue + 1 branch + 1 PR.
 
-**1а. Празен Django проект + health endpoint + първи тест**
+**1a. Empty Django project + health endpoint + first test**
 
-- [ ] Django 5 + Django REST Framework в backend/ (Python 3.13)
+- [x] Django 5 + Django REST Framework in backend/ (Python 3.13)
 
-- [ ] GET /api/health/ връща {"status": "ok"}
+- [x] GET /api/health/ returns {"status": "ok"}
 
-- [ ] pytest + pytest-django и тест за health endpoint-а
+- [x] pytest + pytest-django and a test for the health endpoint
 
-DoD: runserver тръгва локално, /api/health/ връща 200, pytest минава.
+DoD: runserver starts locally, /api/health/ returns 200, pytest passes.
 
-**1б. PostgreSQL в Docker Compose + тайни извън кода**
+**1b. PostgreSQL in Docker Compose + secrets outside the code**
 
-- [ ] docker-compose.yml с услуги db (PostgreSQL 16) и backend
+- [x] docker-compose.yml with the services db (PostgreSQL 16) and backend
 
-- [ ] django-environ, .env.example в repo-то, .env в .gitignore
+- [x] django-environ, .env.example in the repo, .env in .gitignore
 
-- [ ] Settings, разделени на base, dev и prod
+- [x] Settings split into base, dev and prod
 
-DoD: docker compose up вдига базата и backend-а, migrate минава върху PostgreSQL, тестовете минават срещу PostgreSQL, в Git няма тайни.
+DoD: docker compose up starts the database and the backend, migrate runs against PostgreSQL, tests pass against PostgreSQL, no secrets in Git.
 
-**1в. Линтери и CI**
+**1c. Linters and CI**
 
-- [ ] ruff + black, закачени в pre-commit
+- [x] ruff + black, hooked into pre-commit
 
-- [ ] GitHub Actions при всеки pull request: lint + pytest с PostgreSQL service container
+- [x] GitHub Actions on every pull request: lint + pytest with a PostgreSQL service container
 
-- [ ] Защита на main: merge само през PR и при зелен CI
+- [x] main protection: merge only through a PR and with green CI
 
-DoD: CI е зелен на чист PR и червен при грешка във форматирането; в main не може да се push-ва директно.
+DoD: CI is green on a clean PR and red on a formatting error; direct pushes to main are blocked.
 
-**1г. API документация + README**
+**1d. API documentation + README**
 
-- [ ] drf-spectacular със Swagger UI на /api/docs/
+- [x] drf-spectacular with Swagger UI at /api/docs/
 
-- [ ] README с инструкции за стартиране локално и с Docker
+- [x] README with instructions for running locally and with Docker
 
-DoD: /api/docs/ показва health endpoint-а; проектът се стартира само по инструкциите от README.
+DoD: /api/docs/ shows the health endpoint; the project starts using only the README instructions.
 
-**Definition of Done:** docker compose up вдига backend + PostgreSQL, /api/health/ и /api/docs/ работят, CI е зелен, main е защитен, README обяснява стартирането, всички issues на етапа са затворени през merge-нати PR-и.
+**Definition of Done:** docker compose up starts backend + PostgreSQL, /api/health/ and /api/docs/ work, CI is green, main is protected, the README explains how to start the project, all issues of the stage are closed through merged PRs.
 
-### Етап 2 — Потребители и автентикация (2 седмици)
+### Stage 2 — Users and authentication (2 weeks)
 
-- [ ] Redis в docker-compose.yml и Celery worker (за email-ите)
+Goal: a user can go through the whole journey registration → email → login → profile, in the API and in the browser. Each step is 1 issue + 1 branch + 1 PR, in this order.
 
-- [ ] Vite + React + TypeScript проект в frontend/, ESLint + Prettier в pre-commit и CI
+**2a. Custom User model with email login + Profile**
 
-- [ ] Custom User модел от първия ден (email вместо username), Profile
+- [ ] New app accounts; User model with email instead of username, is_verified; custom UserManager
 
-- [ ] Регистрация, потвърждение на email (Celery task), вход с JWT, refresh, logout
+- [ ] AUTH_USER_MODEL = "accounts.User"; Profile (display_name, city, avatar, rating_avg) created automatically with the User
 
-- [ ] Смяна и възстановяване на парола
+- [ ] Both models in Django admin; tests for the manager and the profile
 
-- [ ] Rate limiting на auth endpoints
+DoD: createsuperuser asks for an email, admin login works with email, pytest passes in CI. The local database is recreated once because the user model changed.
 
-- [ ] Frontend: страници за вход и регистрация, защитени routes, auth context
+**2b. Registration + uniform error format**
 
-- [ ] Тестове за всички auth сценарии, включително грешните
+- [ ] POST /api/auth/register/ with Django's password validators; the new user has is_verified = False
 
-**Definition of Done:** потребител минава целия път регистрация → email → вход → профил, покритие над 80%.
+- [ ] Custom DRF exception handler with the error format from the "API design" section
 
-### Етап 3 — Обяви и снимки (3 седмици)
+DoD: registration returns 201; a duplicate email returns 400 in the uniform format.
 
-- [ ] Модели Book, Listing, ListingImage, Subject, City + миграции и seed данни
+**2c. JWT login, refresh and logout**
 
-- [ ] CRUD API с permissions за собственик, soft delete, mark-sold
+- [ ] djangorestframework-simplejwt with the token blacklist
 
-- [ ] Модел Order и API за поръчка с наложен платеж (1 поръчка = 1 обява); обявата става „Продадена“ при получена поръчка
+- [ ] /auth/token/ returns an access token, the refresh token goes into an httpOnly cookie; /auth/token/refresh/ with rotation; /auth/logout/ blacklists the refresh token
 
-- [ ] MinIO в docker-compose.yml като S3-compatible storage за локална разработка
+- [ ] An unverified user can log in; email verification is required later for publishing a listing (Stage 3)
 
-- [ ] Качване на снимки в S3-compatible storage, валидация, thumbnails в Celery
+DoD: after logout the old refresh token no longer works.
 
-- [ ] Попълване по ISBN чрез Open Library API (с кеширане в Redis)
+**2d. Redis + Celery worker**
 
-- [ ] Frontend: форма за обява (multi-step), страница на обява, „Мои обяви“
+- [ ] redis and worker services in docker-compose.yml, config/celery.py
 
-- [ ] Django admin, настроен за модерация
+- [ ] Console email backend in dev; a trivial task with a test (eager mode in tests)
 
-**Definition of Done:** обява се създава, редактира и продава от UI; чужд потребител получава 403 при опит за редакция (има тест).
+DoD: docker compose up starts db, redis, backend and worker; the task runs in the worker.
 
-### Етап 4 — Търсене, филтри и любими (2 седмици)
+**2e. Email verification**
 
-- [ ] PostgreSQL full-text search (SearchVector, SearchRank) с GIN индекс
+- [ ] Registration queues a Celery task that sends an email with a link (token with an expiry)
 
-- [ ] pg_trgm за толерантност към грешки при изписване
+- [ ] POST /auth/verify-email/ and POST /auth/resend-verification/ (does not reveal whether an email exists)
 
-- [ ] django-filter за филтрите, сортиране, pagination
+DoD: the link from the email sets is_verified = True; an invalid or expired token is rejected.
 
-- [ ] Любими обяви
+**2f. Password change and reset**
 
-- [ ] Frontend: търсачка, панел с филтри, синхронизиран с URL (за споделяне на търсене), infinite scroll
+- [ ] POST /auth/password-change/ (logged in)
 
-- [ ] Проверка на заявките с django-debug-toolbar за N+1 проблеми
+- [ ] POST /auth/password-reset/ and /auth/password-reset/confirm/ (email through Celery, same response for an unknown email)
 
-**Definition of Done:** търсене по част от заглавие с грешка в буква намира книгата; списъкът прави фиксиран брой SQL заявки.
+DoD: request → email → new password → login with the new password works.
 
-### Етап 5 — Съобщения и real-time чат (2–3 седмици)
+**2g. Profile API**
 
-- [ ] Модели Conversation, Message; REST API за история
+- [ ] GET and PATCH /users/me/; GET /users/{id}/ without the email
 
-- [ ] Django Channels + Redis channel layer, автентикация на WebSocket с JWT
+- [ ] Avatar upload in Stage 3 (with S3 storage), account deletion in Stage 6 (GDPR)
 
-- [ ] Индикатор за непрочетени съобщения
+DoD: an anonymous user gets 401 on /users/me/; the public profile does not show the email.
 
-- [ ] Модел Notification + email известие, ако потребителят не е онлайн
+**2h. Rate limiting + coverage gate**
 
-- [ ] Frontend: списък с разговори, чат прозорец, reconnect при загуба на връзка
+- [ ] DRF throttling on login, register, password-reset and resend-verification; 429 in the uniform format
 
-- [ ] Тестове за consumers (channels.testing)
+- [ ] pytest-cov; CI fails below 80% coverage
 
-**Definition of Done:** двама потребители в различни браузъри си пишат в реално време; трети потребител не може да чете разговора им.
+DoD: repeated failed logins return 429; CI shows the coverage.
 
-### Етап 6 — Отзиви, модерация и завършване на продукта (2 седмици)
+**2i. Frontend skeleton**
 
-- [ ] Отзиви и среден рейтинг на продавача
+- [ ] Vite + React + TypeScript + Tailwind + React Router in frontend/
 
-- [ ] Сигнали за обяви и работен процес за модератор
+- [ ] ESLint + Prettier in pre-commit; Vitest + React Testing Library; a frontend job in CI (lint, tsc, test, build), required for merging into main
 
-- [ ] Изтриване на акаунт (GDPR), Privacy Policy и Terms
+- [ ] Vite proxy /api → backend, so the refresh cookie works without CORS
 
-- [ ] Празни състояния, loading skeletons, страници за грешки, responsive проверка
+DoD: npm run dev shows the home page; the frontend CI job is green.
 
-- [ ] E2E тестове с Playwright за 3–4 ключови сценария
+**2j. Frontend: registration, login, auth context**
 
-**Definition of Done:** всички Must и Should истории са готови; E2E тестовете минават в CI.
+- [ ] Axios client with automatic refresh on 401; auth context with the access token in memory only
 
-### Етап 7 — Production deployment (1–2 седмици)
+- [ ] Register and login pages (React Hook Form + Zod), logout in the header
+
+DoD: register → login → reload keeps the session → logout.
+
+**2k. Frontend: protected routes, email verification, password, profile**
+
+- [ ] ProtectedRoute; /verify-email page; "forgot password" and "new password" pages
+
+- [ ] Profile page with editing and password change; banner for an unverified email
+
+DoD: the whole journey register → email → login → profile works in the browser.
+
+**Definition of Done:** a user goes through the whole journey registration → email → login → profile, backend coverage is above 80% (checked in CI), all issues of the stage are closed through merged PRs.
+
+### Stage 3 — Listings and photos (3 weeks)
+
+- [ ] Models Book, Listing, ListingImage, Subject, City + migrations and seed data
+
+- [ ] CRUD API with owner permissions, soft delete, mark-sold
+
+- [ ] Order model and API for ordering with cash on delivery (1 order = 1 listing); the listing becomes "Sold" when the order is received
+
+- [ ] MinIO in docker-compose.yml as S3-compatible storage for local development
+
+- [ ] Photo upload to S3-compatible storage, validation, thumbnails in Celery
+
+- [ ] Book data by ISBN through the Open Library API (cached in Redis)
+
+- [ ] Frontend: listing form (multi-step), listing page, "My listings"
+
+- [ ] Django admin set up for moderation
+
+**Definition of Done:** a listing is created, edited and sold from the UI; another user gets 403 when trying to edit it (covered by a test).
+
+### Stage 4 — Search, filters and favorites (2 weeks)
+
+- [ ] PostgreSQL full-text search (SearchVector, SearchRank) with a GIN index
+
+- [ ] pg_trgm for tolerance to typos
+
+- [ ] django-filter for the filters, sorting, pagination
+
+- [ ] Favorite listings
+
+- [ ] Frontend: search bar, filter panel synced with the URL (to share a search), infinite scroll
+
+- [ ] Query check with django-debug-toolbar for N+1 problems
+
+**Definition of Done:** searching for part of a title with a typo finds the book; the list makes a fixed number of SQL queries.
+
+### Stage 5 — Messages and real-time chat (2–3 weeks)
+
+- [ ] Models Conversation, Message; REST API for the history
+
+- [ ] Django Channels + Redis channel layer, WebSocket authentication with JWT
+
+- [ ] Unread messages indicator
+
+- [ ] Notification model + email notification if the user is not online
+
+- [ ] Frontend: conversation list, chat window, reconnect when the connection drops
+
+- [ ] Tests for the consumers (channels.testing)
+
+**Definition of Done:** two users in different browsers chat in real time; a third user cannot read their conversation.
+
+### Stage 6 — Reviews, moderation and product polish (2 weeks)
+
+- [ ] Reviews and the seller's average rating
+
+- [ ] Listing reports and a moderator workflow
+
+- [ ] Account deletion (GDPR), Privacy Policy and Terms
+
+- [ ] Empty states, loading skeletons, error pages, responsive check
+
+- [ ] E2E tests with Playwright for 3–4 key scenarios
+
+**Definition of Done:** all Must and Should stories are done; the E2E tests pass in CI.
+
+### Stage 7 — Production deployment (1–2 weeks)
 
 - [ ] Production Dockerfiles (multi-stage build), Gunicorn/Uvicorn + Nginx
 
-- [ ] VPS или PaaS, домейн, HTTPS (Let's Encrypt)
+- [ ] VPS or PaaS, domain, HTTPS (Let's Encrypt)
 
-- [ ] CD в GitHub Actions: build на images, push в registry, deploy при merge в main
+- [ ] CD in GitHub Actions: build the images, push to a registry, deploy on merge into main
 
-- [ ] Автоматичен backup на базата
+- [ ] Automatic database backup
 
-- [ ] Sentry, логове, UptimeRobot
+- [ ] Sentry, logs, UptimeRobot
 
-- [ ] Seed с реалистични демо данни и демо акаунт за работодатели
+- [ ] Seed with realistic demo data and a demo account for employers
 
-**Definition of Done:** приложението е публично достъпно на собствен домейн, deploy-ът е автоматичен.
+**Definition of Done:** the application is publicly available on its own domain, deployment is automatic.
 
-### Етап 8 — Представяне (1 седмица)
+### Stage 8 — Presentation (1 week)
 
-- [ ] README с описание, screenshots, GIF демо, архитектурна диаграма, линк към live версията
+- [ ] README with a description, screenshots, a GIF demo, an architecture diagram, a link to the live version
 
-- [ ] Секция „Технически решения и компромиси“ (полезна за интервю)
+- [ ] "Technical decisions and trade-offs" section (useful for interviews)
 
-- [ ] Кратко видео (2–3 мин) с демонстрация
+- [ ] Short video (2–3 min) with a demo
 
-- [ ] Pin на repo-то в GitHub профила и описание в CV и LinkedIn
+- [ ] Pin the repo on the GitHub profile and describe it in the CV and on LinkedIn
 
-## Работен процес
+## Workflow
 
-Дори при работа сам, процесът трябва да изглежда като в екип: работодателят ще разгледа историята в GitHub, не само крайния код.
+Even when working alone, the process should look like a team's: an employer will look at the history on GitHub, not only at the final code.
 
-**Git и pull requests**
+**Git and pull requests**
 
-- Branching: GitHub Flow — main е винаги работещ, всяка задача е в собствен branch (feature/listing-crud, fix/login-throttle).
+- Branching: GitHub Flow — main always works, every task is in its own branch (feature/listing-crud, fix/login-throttle).
 
-- Commit съобщения по Conventional Commits: feat(listings): add mark-sold endpoint, fix(auth): handle expired refresh token.
+- Commit messages follow Conventional Commits: feat(listings): add mark-sold endpoint, fix(auth): handle expired refresh token.
 
-- Всяка промяна влиза през pull request, свързан с issue (Closes #12), с кратко описание и screenshots при UI промени.
+- Every change goes in through a pull request linked to an issue (Closes #12), with a short description and screenshots for UI changes.
 
-- main е защитен: merge само при зелен CI.
+- main is protected: merge only with green CI.
 
-**Тестова стратегия**
+**Testing strategy**
 
-| Ниво        | Какво се тества                                              | Инструмент                                     |
+| Level       | What is tested                                               | Tool                                           |
 |-------------|--------------------------------------------------------------|------------------------------------------------|
-| Unit        | Модели, serializers, бизнес правила, помощни функции         | pytest, Vitest                                 |
-| Integration | API endpoints с база данни, permissions, WebSocket consumers | pytest-django, DRF APIClient, channels.testing |
-| Component   | React компоненти и форми                                     | React Testing Library                          |
-| E2E         | Регистрация → обява → търсене → съобщение                    | Playwright                                     |
+| Unit        | Models, serializers, business rules, helper functions        | pytest, Vitest                                 |
+| Integration | API endpoints with a database, permissions, WebSocket consumers | pytest-django, DRF APIClient, channels.testing |
+| Component   | React components and forms                                   | React Testing Library                          |
+| E2E         | Registration → listing → search → message                    | Playwright                                     |
 
-Правило: всеки bug получава тест, който го възпроизвежда, преди да бъде поправен.
+Rule: every bug gets a test that reproduces it before it is fixed.
 
 **CI/CD pipeline (GitHub Actions)**
 
-1.  При pull request: lint (backend и frontend), type check (mypy, tsc), тестове с PostgreSQL и Redis service containers, coverage отчет.
+1.  On a pull request: lint (backend and frontend), type check (mypy, tsc), tests with PostgreSQL and Redis service containers, coverage report.
 
-2.  При merge в main: build на Docker images, push в GitHub Container Registry.
+2.  On merge into main: build the Docker images, push to GitHub Container Registry.
 
-3.  Deploy на сървъра, миграции, smoke test на /api/health/.
+3.  Deploy to the server, migrations, smoke test of /api/health/.
 
-**Документация в repo-то**
+**Documentation in the repo**
 
-- README.md — какво е, как се стартира, линк към demo
+- README.md — what it is, how to start it, link to the demo
 
-- docs/architecture.md — диаграма и описание на компонентите
+- docs/architecture.md — diagram and description of the components
 
-- CONTRIBUTING.md и .env.example
+- CONTRIBUTING.md and .env.example
 
-- OpenAPI документация, генерирана от кода
+- OpenAPI documentation generated from the code
 
-## Рискове и следващи стъпки
+## Risks and next steps
 
-Най-големият риск при личен проект не е технически, а че обхватът расте и проектът остава недовършен. Затова MVP-то е строго ограничено, а всичко останало чака.
+The biggest risk in a personal project is not technical: it is that the scope grows and the project stays unfinished. That is why the MVP is strictly limited and everything else waits.
 
-| Риск                                 | Последица                              | Как се избягва                                                                  |
+| Risk                                 | Consequence                            | How to avoid it                                                                 |
 |--------------------------------------|----------------------------------------|---------------------------------------------------------------------------------|
-| Разрастване на обхвата               | Проектът никога не стига до production | Само Must истории до края на Етап 4; нови идеи отиват в backlog                 |
-| Real-time чатът е най-сложната част  | Блокира напредъка седмици наред        | Първо REST съобщения, WebSockets се добавят върху работещ модел                 |
-| Ново за теб: Channels, Celery, S3    | Бавен старт, грешна архитектура        | Малък отделен прототип (spike) от 1–2 дни преди всяка нова технология           |
-| Липса на време (университет, изпити) | Дълги паузи, загуба на контекст        | Малки issues (до 3 часа), кратка бележка „докъде стигнах“ в края на всяка сесия |
-| Разходи за hosting                   | Месечни такси                          | VPS за около 5 €/месец или безплатни планове; R2 има безплатен лимит за снимки  |
-| Злоупотреби (спам, фалшиви обяви)    | Лош вид на live демото                 | Потвърден email за публикуване, rate limiting, модерация                        |
+| Scope creep                          | The project never reaches production   | Only Must stories until the end of Stage 4; new ideas go to the backlog         |
+| Real-time chat is the hardest part   | Blocks progress for weeks              | REST messages first, WebSockets are added on top of a working model             |
+| New to you: Channels, Celery, S3     | Slow start, wrong architecture         | A small separate prototype (spike) of 1–2 days before each new technology       |
+| Lack of time (university, exams)     | Long breaks, lost context              | Small issues (up to 3 hours), a short "where I stopped" note at the end of each session |
+| Hosting costs                        | Monthly fees                           | A VPS for about €5/month or free plans; R2 has a free tier for photos           |
+| Abuse (spam, fake listings)          | The live demo looks bad                | Verified email required to publish, rate limiting, moderation                   |
 
-**Първи стъпки тази седмица:**
+**First steps this week:**
 
-- [ ] Създай repository и GitHub Projects board
+- [x] Create the repository and the GitHub Projects board
 
-- [ ] Нарисувай ERD по модела в този документ
+- [x] Draw the ERD from the model in this document
 
-- [ ] Направи wireframes на началната страница и страницата на обява
+- [x] Make wireframes of the home page and the listing page
 
-- [ ] Подготви docker-compose.yml с PostgreSQL и празен Django проект
+- [x] Prepare docker-compose.yml with PostgreSQL and an empty Django project

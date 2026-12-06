@@ -27,7 +27,7 @@ the full software development life cycle, so work in small steps he can review a
 - Atanas creates GitHub issues himself; give him ready-to-paste issue text.
 - `main` is protected: changes land only through a PR with green CI.
 - Commit messages follow Conventional Commits: `type(scope): description`, imperative.
-- Requirement changes go to `docs/requirements.md` (in Bulgarian, with its change-history table) via a PR.
+- Requirement changes go to `docs/requirements.md` (in English, with its change-history table) via a PR.
 - MVP decision: one order = one listing, no cart.
 - No ADRs in this project.
 - Never commit secrets: `backend/.env` stays local.

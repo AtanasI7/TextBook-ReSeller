@@ -140,7 +140,7 @@ pre-commit run --all-files
 
 ## Documentation
 
-- [Requirements and plan](docs/requirements.md) (in Bulgarian)
+- [Requirements and plan](docs/requirements.md)
 - [ERD](docs/images/erd.png)
 
 ## License
