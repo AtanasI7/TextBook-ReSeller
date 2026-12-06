@@ -8,6 +8,7 @@ Nov 9, 2026 · @Atanas
 
 | Date       | Change                                                                                      |
 |------------|---------------------------------------------------------------------------------------------|
+| 2026-12-06 | Stage 2 split into steps 2a–2k                                                               |
 | 2026-12-06 | Document translated to English; from now on it is written in English. Stage 0 and Stage 1 checkboxes ticked |
 | 2026-11-26 | Stage 1 completed                                                                           |
 | 2026-11-22 | Python 3.13 instead of 3.12                                                                 |
@@ -306,23 +307,103 @@ DoD: /api/docs/ shows the health endpoint; the project starts using only the REA
 
 ### Stage 2 — Users and authentication (2 weeks)
 
-- [ ] Redis in docker-compose.yml and a Celery worker (for the emails)
+Goal: a user can go through the whole journey registration → email → login → profile, in the API and in the browser. Each step is 1 issue + 1 branch + 1 PR, in this order.
 
-- [ ] Vite + React + TypeScript project in frontend/, ESLint + Prettier in pre-commit and CI
+**2a. Custom User model with email login + Profile**
 
-- [ ] Custom User model from day one (email instead of username), Profile
+- [ ] New app accounts; User model with email instead of username, is_verified; custom UserManager
 
-- [ ] Registration, email verification (Celery task), JWT login, refresh, logout
+- [ ] AUTH_USER_MODEL = "accounts.User"; Profile (display_name, city, avatar, rating_avg) created automatically with the User
 
-- [ ] Password change and reset
+- [ ] Both models in Django admin; tests for the manager and the profile
 
-- [ ] Rate limiting on auth endpoints
+DoD: createsuperuser asks for an email, admin login works with email, pytest passes in CI. The local database is recreated once because the user model changed.
 
-- [ ] Frontend: login and registration pages, protected routes, auth context
+**2b. Registration + uniform error format**
 
-- [ ] Tests for all auth scenarios, including the failing ones
+- [ ] POST /api/v1/auth/register/ with Django's password validators; the new user has is_verified = False
 
-**Definition of Done:** a user goes through the whole journey registration → email → login → profile, coverage above 80%.
+- [ ] Custom DRF exception handler with the error format from the "API design" section
+
+DoD: registration returns 201; a duplicate email returns 400 in the uniform format.
+
+**2c. JWT login, refresh and logout**
+
+- [ ] djangorestframework-simplejwt with the token blacklist
+
+- [ ] /auth/token/ returns an access token, the refresh token goes into an httpOnly cookie; /auth/token/refresh/ with rotation; /auth/logout/ blacklists the refresh token
+
+- [ ] An unverified user can log in; email verification is required later for publishing a listing (Stage 3)
+
+DoD: after logout the old refresh token no longer works.
+
+**2d. Redis + Celery worker**
+
+- [ ] redis and worker services in docker-compose.yml, config/celery.py
+
+- [ ] Console email backend in dev; a trivial task with a test (eager mode in tests)
+
+DoD: docker compose up starts db, redis, backend and worker; the task runs in the worker.
+
+**2e. Email verification**
+
+- [ ] Registration queues a Celery task that sends an email with a link (token with an expiry)
+
+- [ ] POST /auth/verify-email/ and POST /auth/resend-verification/ (does not reveal whether an email exists)
+
+DoD: the link from the email sets is_verified = True; an invalid or expired token is rejected.
+
+**2f. Password change and reset**
+
+- [ ] POST /auth/password-change/ (logged in)
+
+- [ ] POST /auth/password-reset/ and /auth/password-reset/confirm/ (email through Celery, same response for an unknown email)
+
+DoD: request → email → new password → login with the new password works.
+
+**2g. Profile API**
+
+- [ ] GET and PATCH /users/me/; GET /users/{id}/ without the email
+
+- [ ] Avatar upload in Stage 3 (with S3 storage), account deletion in Stage 6 (GDPR)
+
+DoD: an anonymous user gets 401 on /users/me/; the public profile does not show the email.
+
+**2h. Rate limiting + coverage gate**
+
+- [ ] DRF throttling on login, register, password-reset and resend-verification; 429 in the uniform format
+
+- [ ] pytest-cov; CI fails below 80% coverage
+
+DoD: repeated failed logins return 429; CI shows the coverage.
+
+**2i. Frontend skeleton**
+
+- [ ] Vite + React + TypeScript + Tailwind + React Router in frontend/
+
+- [ ] ESLint + Prettier in pre-commit; Vitest + React Testing Library; a frontend job in CI (lint, tsc, test, build), required for merging into main
+
+- [ ] Vite proxy /api → backend, so the refresh cookie works without CORS
+
+DoD: npm run dev shows the home page; the frontend CI job is green.
+
+**2j. Frontend: registration, login, auth context**
+
+- [ ] Axios client with automatic refresh on 401; auth context with the access token in memory only
+
+- [ ] Register and login pages (React Hook Form + Zod), logout in the header
+
+DoD: register → login → reload keeps the session → logout.
+
+**2k. Frontend: protected routes, email verification, password, profile**
+
+- [ ] ProtectedRoute; /verify-email page; "forgot password" and "new password" pages
+
+- [ ] Profile page with editing and password change; banner for an unverified email
+
+DoD: the whole journey register → email → login → profile works in the browser.
+
+**Definition of Done:** a user goes through the whole journey registration → email → login → profile, backend coverage is above 80% (checked in CI), all issues of the stage are closed through merged PRs.
 
 ### Stage 3 — Listings and photos (3 weeks)
 
