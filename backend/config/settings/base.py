@@ -30,6 +30,7 @@ ALLOWED_HOSTS = env.list("ALLOWED_HOSTS", default=["localhost", "127.0.0.1"])
 
 PROJECT_APPS = [
     "core",
+    "accounts",
 ]
 
 INSTALLED_APPS = [
