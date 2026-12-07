@@ -20,9 +20,11 @@ def test_saving_user_again_keeps_one_profile(user):
 
 
 def test_deleting_user_deletes_profile(user):
+    profile_id = user.profile.id
+
     user.delete()
 
-    assert not Profile.objects.exists()
+    assert not Profile.objects.filter(id=profile_id).exists()
 
 
 def test_profile_str_uses_display_name(user):
