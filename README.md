@@ -4,8 +4,7 @@ A marketplace for second-hand textbooks: students and pupils sell the textbooks 
 
 ## Status
 
-**Stage 1: project foundation.** The backend skeleton, PostgreSQL in Docker, linters and CI are in place. There are no user-facing features yet.
-
+**Stage 2: users and authentication (in progress).** The custom User model (login with email) and user profiles are in place. The auth API comes next.
 ## Tech stack
 
 - **Backend:** Python 3.13, Django 5.2, Django REST Framework, drf-spectacular (OpenAPI docs)
@@ -20,6 +19,7 @@ A marketplace for second-hand textbooks: students and pupils sell the textbooks 
 ├── backend/                 Django project
 │   ├── config/              project package: settings (base/dev/prod), urls, wsgi/asgi
 │   ├── core/                shared app: health endpoint
+│   ├── accounts/            users, profiles and their admin
 │   ├── Dockerfile           development image for the backend
 │   ├── .env.example         template for the environment variables
 │   ├── requirements.txt     runtime dependencies
@@ -98,6 +98,27 @@ python manage.py runserver
 ```
 
 The database is exposed on host port **5433** (not the default 5432) so that it does not clash with a locally installed PostgreSQL.
+
+### Create an admin user
+
+```bash
+python manage.py createsuperuser
+```
+
+It asks for an email and a password. Log in with them at http://localhost:8000/admin/.
+
+### Reset the local database
+
+Some changes cannot be applied on top of an existing local database (for example the custom User model added in Stage 2). To start again from an empty database:
+
+```bash
+docker compose down -v
+docker compose up -d db
+cd backend
+python manage.py migrate
+```
+
+`-v` deletes the Docker volume with all local data, so you will have to create the admin user again.
 
 ### Useful URLs
 
