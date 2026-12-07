@@ -8,6 +8,7 @@ Nov 9, 2026 · @Atanas
 
 | Date       | Change                                                                                      |
 |------------|---------------------------------------------------------------------------------------------|
+| 2026-12-07 | Step 2a done; Profile.avatar moved to Stage 3 (needs photo upload) |
 | 2026-12-06 | The API is served under /api/ without a version prefix (as in the django-conventions skill) |
 | 2026-12-06 | Stage 2 split into steps 2a–2k                                                               |
 | 2026-12-06 | Document translated to English; from now on it is written in English. Stage 0 and Stage 1 checkboxes ticked |
@@ -312,11 +313,11 @@ Goal: a user can go through the whole journey registration → email → login �
 
 **2a. Custom User model with email login + Profile**
 
-- [ ] New app accounts; User model with email instead of username, is_verified; custom UserManager
+- [x] New app accounts; User model with email instead of username, is_verified; custom UserManager
 
-- [ ] AUTH_USER_MODEL = "accounts.User"; Profile (display_name, city, avatar, rating_avg) created automatically with the User
+- [x] AUTH_USER_MODEL = "accounts.User"; Profile (display_name, city, rating_avg) created automatically with the User; avatar comes in Stage 3 with photo upload
 
-- [ ] Both models in Django admin; tests for the manager and the profile
+- [x] Both models in Django admin; tests for the manager and the profile
 
 DoD: createsuperuser asks for an email, admin login works with email, pytest passes in CI. The local database is recreated once because the user model changed.
 
