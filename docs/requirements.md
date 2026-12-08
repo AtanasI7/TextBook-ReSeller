@@ -8,6 +8,7 @@ Nov 9, 2026 · @Atanas
 
 | Date       | Change                                                                                      |
 |------------|---------------------------------------------------------------------------------------------|
+| 2026-12-08 | Step 2b done; display_name is required at registration |
 | 2026-12-07 | Step 2a done; Profile.avatar moved to Stage 3 (needs photo upload) |
 | 2026-12-06 | The API is served under /api/ without a version prefix (as in the django-conventions skill) |
 | 2026-12-06 | Stage 2 split into steps 2a–2k                                                               |
@@ -323,9 +324,9 @@ DoD: createsuperuser asks for an email, admin login works with email, pytest pas
 
 **2b. Registration + uniform error format**
 
-- [ ] POST /api/auth/register/ with Django's password validators; the new user has is_verified = False
+- [x] POST /api/auth/register/ (email, password, display_name) with Django's password validators; the new user has is_verified = False
 
-- [ ] Custom DRF exception handler with the error format from the "API design" section
+- [x] Custom DRF exception handler with the error format from the "API design" section
 
 DoD: registration returns 201; a duplicate email returns 400 in the uniform format.
 
