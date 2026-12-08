@@ -4,7 +4,8 @@ A marketplace for second-hand textbooks: students and pupils sell the textbooks 
 
 ## Status
 
-**Stage 2: users and authentication (in progress).** The custom User model (login with email) and user profiles are in place. The auth API comes next.
+**Stage 2: users and authentication (in progress).** The custom User model (login with email) and user profiles are in place, and a guest can register through the API. Login with JWT comes next.
+
 ## Tech stack
 
 - **Backend:** Python 3.13, Django 5.2, Django REST Framework, drf-spectacular (OpenAPI docs)
@@ -18,8 +19,8 @@ A marketplace for second-hand textbooks: students and pupils sell the textbooks 
 .
 ├── backend/                 Django project
 │   ├── config/              project package: settings (base/dev/prod), urls, wsgi/asgi
-│   ├── core/                shared app: health endpoint
-│   ├── accounts/            users, profiles and their admin
+│   ├── core/                shared app: health endpoint, uniform API error format
+│   ├── accounts/            users, profiles, their admin and the registration API
 │   ├── Dockerfile           development image for the backend
 │   ├── .env.example         template for the environment variables
 │   ├── requirements.txt     runtime dependencies
