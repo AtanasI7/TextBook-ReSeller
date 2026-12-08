@@ -41,3 +41,4 @@ the full software development life cycle, so work in small steps he can review a
   - `issue-and-pr`: issue text, branch, commit and PR rules
   - `django-conventions`: how backend code is structured and written
   - `writing-tests`: pytest style and what to cover
+  - `api-errors`: the API error format and how to raise errors
