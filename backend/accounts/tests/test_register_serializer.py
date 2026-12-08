@@ -3,15 +3,6 @@ import pytest
 from accounts.serializers import RegisterSerializer
 
 
-@pytest.fixture
-def register_data():
-    return {
-        "email": "Maria@Example.com",
-        "password": "s3cret-pass-123",
-        "display_name": "Maria",
-    }
-
-
 @pytest.mark.django_db
 def test_register_creates_user_with_profile(register_data):
     serializer = RegisterSerializer(data=register_data)
