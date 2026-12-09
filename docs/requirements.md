@@ -8,6 +8,7 @@ Nov 9, 2026 · @Atanas
 
 | Date       | Change                                                                                      |
 |------------|---------------------------------------------------------------------------------------------|
+| 2026-12-09 | Step 2c done; login returns only the access token, the refresh token goes into an httpOnly cookie; added POST /auth/logout/ to the API table |
 | 2026-12-08 | Step 2b done; display_name is required at registration |
 | 2026-12-07 | Step 2a done; Profile.avatar moved to Stage 3 (needs photo upload) |
 | 2026-12-06 | The API is served under /api/ without a version prefix (as in the django-conventions skill) |
@@ -210,8 +211,9 @@ The API is REST, served under /api/ (without a version prefix), with JSON respon
 |--------------------|--------------------------------------------------------------------------------|------------------------------------------------|-----------------------------|
 | POST               | /auth/register/                                                                | Registration                                   | Public                      |
 | POST               | /auth/verify-email/                                                            | Verification with a token from the email       | Public                      |
-| POST               | /auth/token/                                                                   | Login, returns access + refresh token          | Public                      |
+| POST               | /auth/token/                                                                   | Login, returns the access token; the refresh token goes into an httpOnly cookie | Public                      |
 | POST               | /auth/token/refresh/                                                           | New access token                               | Public (with refresh cookie) |
+| POST               | /auth/logout/                                                                  | Logout, blacklists the refresh token and deletes the cookie | Public (with refresh cookie) |
 | POST               | /auth/password-reset/                                                          | Request a new password                         | Public                      |
 | GET, PATCH, DELETE | /users/me/                                                                     | Own profile, editing, account deletion         | Logged in                   |
 | GET                | /users/{id}/                                                                   | Public profile with listings and rating        | Public                      |
@@ -332,11 +334,11 @@ DoD: registration returns 201; a duplicate email returns 400 in the uniform form
 
 **2c. JWT login, refresh and logout**
 
-- [ ] djangorestframework-simplejwt with the token blacklist
+- [x] djangorestframework-simplejwt with the token blacklist
 
-- [ ] /auth/token/ returns an access token, the refresh token goes into an httpOnly cookie; /auth/token/refresh/ with rotation; /auth/logout/ blacklists the refresh token
+- [x] /auth/token/ returns an access token, the refresh token goes into an httpOnly cookie; /auth/token/refresh/ with rotation; /auth/logout/ blacklists the refresh token
 
-- [ ] An unverified user can log in; email verification is required later for publishing a listing (Stage 3)
+- [x] An unverified user can log in; email verification is required later for publishing a listing (Stage 3)
 
 DoD: after logout the old refresh token no longer works.
 

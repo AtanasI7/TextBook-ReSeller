@@ -33,6 +33,19 @@ Every error from the API has the same JSON shape. The frontend reads only this s
 - Other errors: raise the DRF exception that matches the status code (`NotFound`, `PermissionDenied`, ...). For a new kind of error, subclass `APIException` with `status_code`, `default_detail` and `default_code`.
 - Status codes as intended: 400 invalid input, 401 not logged in, 403 not allowed, 404 not found or hidden from this user, 405 wrong method, 429 too many requests.
 
+## Authentication errors
+
+All of them are 401 and come from DRF or SimpleJWT:
+
+- `not_authenticated`: no credentials, e.g. a protected endpoint without an access token, or refresh without the refresh cookie.
+- `token_not_valid`: the access or refresh token is invalid, expired or blacklisted.
+- `no_active_account`: wrong email or password at login, or the user is inactive. Same answer on purpose, so nobody can find out which emails are registered.
+
+Rules:
+
+- A view that raises `NotAuthenticated` or `AuthenticationFailed` without any authentication classes must still return an authenticate header, otherwise DRF turns the 401 into a 403. Inherit from a SimpleJWT view (`TokenViewBase` and its subclasses), which defines `get_authenticate_header`.
+- SimpleJWT's `TokenError` is not a DRF exception. Convert it with `raise InvalidToken(error.args[0]) from error`, otherwise it becomes a 500.
+
 ## Tests
 
 For every endpoint, test at least one error response and check:

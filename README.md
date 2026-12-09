@@ -4,7 +4,7 @@ A marketplace for second-hand textbooks: students and pupils sell the textbooks 
 
 ## Status
 
-**Stage 2: users and authentication (in progress).** The custom User model (login with email) and user profiles are in place, and a guest can register through the API. Login with JWT comes next.
+**Stage 2: users and authentication (in progress).** The custom User model (login with email) and user profiles are in place, and a user can register, log in and log out through the API with JWT. Background tasks (Celery) and email verification come next.
 
 ## Tech stack
 
@@ -20,7 +20,7 @@ A marketplace for second-hand textbooks: students and pupils sell the textbooks 
 ├── backend/                 Django project
 │   ├── config/              project package: settings (base/dev/prod), urls, wsgi/asgi
 │   ├── core/                shared app: health endpoint, uniform API error format
-│   ├── accounts/            users, profiles, their admin and the registration API
+│   ├── accounts/            users, profiles, their admin and the auth API (register, login, logout)
 │   ├── Dockerfile           development image for the backend
 │   ├── .env.example         template for the environment variables
 │   ├── requirements.txt     runtime dependencies
@@ -64,8 +64,9 @@ Then edit `backend/.env`:
   ```bash
   python -c "from django.core.management.utils import get_random_secret_key; print(get_random_secret_key())"
   ```
-  and put it in single quotes.
+  and put it in single quotes. It must be at least 32 characters long, because it also signs the login tokens (JWT).
 - `POSTGRES_PASSWORD`: any password with letters and digits only.
+- `JWT_ACCESS_MINUTES`, `JWT_REFRESH_DAYS` (optional): how long the access token (default 15 minutes) and the refresh token (default 7 days) live.
 
 `backend/.env` is listed in `.gitignore` and must never be committed.
 
@@ -129,6 +130,19 @@ python manage.py migrate
 | http://localhost:8000/api/docs/ | Interactive API documentation (Swagger UI) |
 | http://localhost:8000/api/schema/ | OpenAPI schema |
 | http://localhost:8000/admin/ | Django admin |
+
+### Authentication
+
+| Endpoint | What it does |
+|---|---|
+| `POST /api/auth/register/` | Creates an account (`email`, `password`, `display_name`) |
+| `POST /api/auth/token/` | Logs in with `email` and `password`. Returns `{"access": "..."}` and puts the refresh token in an httpOnly cookie |
+| `POST /api/auth/token/refresh/` | Returns a new access token using the refresh cookie; the refresh token is rotated |
+| `POST /api/auth/logout/` | Blacklists the refresh token and deletes the cookie |
+
+Send the access token with every request that needs a logged-in user, in the header `Authorization: Bearer <access token>`. It lives 15 minutes; after that, call the refresh endpoint.
+
+To try it in Swagger UI (http://localhost:8000/api/docs/): log in with `POST /api/auth/token/`, copy the `access` value, click **Authorize** and paste it. The browser keeps the refresh cookie, so refresh and logout work without a request body.
 
 ## Running the tests
 

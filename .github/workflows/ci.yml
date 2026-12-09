@@ -33,7 +33,7 @@ jobs:
           --health-timeout 5s
           --health-retries 5
     env:
-      SECRET_KEY: ci-only-not-a-real-secret
+      SECRET_KEY: ci-only-not-a-real-secret-long-enough-for-jwt
       POSTGRES_DB: textbook
       POSTGRES_USER: textbook
       POSTGRES_PASSWORD: textbook
