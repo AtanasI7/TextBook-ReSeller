@@ -1,17 +1,5 @@
-import pytest
 from django.urls import reverse
 from rest_framework_simplejwt.tokens import AccessToken, RefreshToken
-
-
-@pytest.fixture
-def logged_in_client(api_client, user):
-    """An API client that has the refresh cookie from a real login."""
-    api_client.post(
-        reverse("token"),
-        {"email": "ivan@example.com", "password": "s3cret-pass"},
-        format="json",
-    )
-    return api_client
 
 
 def test_refresh_returns_new_access_token(logged_in_client, user):
